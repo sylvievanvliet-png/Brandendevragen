@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Brandende vragen</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fef3c7;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .screen {
+      background-color: white;
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 30px;
+      border-radius: 15px;
+    }
+
+    #character {
+      width: 150px;
+      height: 150px;
+      margin: 20px auto;
+    }
+
+    button {
+      padding: 12px 25px;
+      margin: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background-color: #f59e0b;
+      color: white;
+    }
+
+    button:hover {
+      background-color: #d97706;
+    }
+
+    #gameScreen,
+    #certainty,
+    #certaintyButtons,
+    #continueButton {
+      display: none;
+    }
+
+    #feedback {
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    a {
+      color: #b45309;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<!-- STARTSCHERM -->
+<div id="startScreen" class="screen">
+  <h1>🔥 Brandende vragen</h1>
+  <p>
+    Welkom! Leuk dat je meedoet 😊<br><br>
+    Test wat jij weet over zonbescherming.
+    Twijfelen mag, leren staat voorop!
+  </p>
+  <button onclick="startGame()">Start het spel</button>
+</div>
+
+<!-- SPELSCHERM -->
+<div id="gameScreen" class="screen">
+  <p id="question"></p>
+
+  <img id="character" src="kid_safe.png">
+
+  <div id="answerButtons">
+    <button onclick="chooseAnswer(true)">Waar</button>
+    <button onclick="chooseAnswer(false)">Niet waar</button>
+  </div>
+
+  <p id="certainty">Hoe zeker ben je van je antwoord?</p>
+
+  <div id="certaintyButtons">
+    <button onclick="setCertainty(1)">Niet zo zeker</button>
+    <button onclick="setCertainty(2)">Redelijk zeker</button>
+    <button onclick="setCertainty(3)">Heel zeker</button>
+  </div>
+
+  <button id="continueButton" onclick="checkAnswer()">
+    Ga door met dit antwoord
+  </button>
+
+  <p id="feedback"></p>
+</div>
+
+<script>
+let currentQuestion;
+let burns;
+let chosenAnswer;
+
+const questions = [
+  { text: "Bij bewolkt weer hoef je geen zonnebrand te gebruiken.", correct: false, explanation: "UV-straling gaat ook door wolken heen." },
+  { text: "Mensen met een donkere huid kunnen niet verbranden.", correct: false, explanation: "Ook een donkere huid kan verbranden." },
+  { text: "SPF 30 is half zo goed als SPF 60.", correct: false, explanation: "Het verschil is klein: 97% vs 98%." },
+  { text: "Na 16:00 is de zon niet meer gevaarlijk.", correct: false, explanation: "UV-straling kan ook later schade veroorzaken." },
+  { text: "Je hoeft maar één keer per dag zonnebrand te smeren.", correct: false, explanation: "Opnieuw smeren is belangrijk." }
+];
+
+function startGame() {
+  currentQuestion = 0;
+  burns = 0;
+  chosenAnswer = null;
+
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "block";
+
+  updateBurn();
+  showQuestion();
+}
+
+function showQuestion() {
+  document.getElementById("question").innerText = questions[currentQuestion].text;
+  document.getElementById("feedback").innerText = "";
+
+  document.getElementById("answerButtons").style.display = "block";
+  document.getElementById("certainty").style.display = "none";
+  document.getElementById("certaintyButtons").style.display = "none";
+  document.getElementById("continueButton").style.display = "none";
+}
+
+function chooseAnswer(answer) {
+  chosenAnswer = answer;
+  document.getElementById("answerButtons").style.display = "none";
+  document.getElementById("certainty").style.display = "block";
+  document.getElementById("certaintyButtons").style.display = "block";
+}
+
+function setCertainty(level) {
+  if (level === 1) {
+    document.getElementById("feedback").innerText =
+      "🤔 Je mag je antwoord aanpassen, of doorgaan.";
+    document.getElementById("answerButtons").style.display = "block";
+    document.getElementById("continueButton").style.display = "inline-block";
+    return;
+  }
+  checkAnswer();
+}
+
+function checkAnswer() {
+  const q = questions[currentQuestion];
+
+  document.getElementById("certainty").style.display = "none";
+  document.getElementById("certaintyButtons").style.display = "none";
+  document.getElementById("continueButton").style.display = "none";
+
+  if (chosenAnswer === q.correct) {
+    if (burns > 0) burns--;
+    document.getElementById("feedback").innerText = "✅ Goed! " + q.explanation;
+  } else {
+    burns++;
+    document.getElementById("feedback").innerText = "❌ Fout! " + q.explanation;
+  }
+
+  updateBurn();
+
+  if (burns >= 4) {
+    endGame("🔥 Game over! Te veel verbrand.");
+    return;
+  }
+
+  if (currentQuestion === questions.length - 1) {
+    endGame("Klaar! Ga goed beschermd op pad.");
+    return;
+  }
+
+  currentQuestion++;
+  setTimeout(showQuestion, 4000);
+}
+
+function updateBurn() {
+  const img = document.getElementById("character");
+  if (burns === 0) img.src = "kid_safe.png";
+  if (burns === 1) img.src = "kid_burn1.png";
+  if (burns === 2) img.src = "kid_burn2.png";
+  if (burns === 3) img.src = "kid_burn3.png";
+}
+
+function endGame(title) {
+  document.getElementById("question").innerText = title;
+  document.getElementById("answerButtons").style.display = "none";
+  document.getElementById("feedback").innerHTML =
+    "Meer weten over zonbescherming?<br><br>" +
+    "Bekijk de feiten en fabels van <a href='https://www.kwf.nl/kanker-voorkomen/zonbescherming/feiten-en-fabels-over-zonbescherming' target='_blank'>KWF</a>.";
+}
+</script>
+
+</body>
+</html>
